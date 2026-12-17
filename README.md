@@ -6,17 +6,21 @@ CyberPath is a Data Structures & Algorithms (DSA) based cybersecurity dashboard 
 
 ```text
 .
+├── api/
+│   └── index.py            # Vercel serverless WSGI entry point
 ├── BackEnd/
 │   ├── algorithms.py       # Adjacency list builder, BFS, DFS, and Dijkstra
 │   ├── app.py              # Flask REST API & demo data seeder
 │   ├── database.py         # SQLite connection and schema initialization
 │   ├── risk_engine.py      # Weighted node + event severity risk calculator
-│   └── requirements.txt    # Python dependencies
+│   └── requirements.txt    # Backend Python dependencies
 ├── FrontEnd/
 │   ├── index.html          # SOC dashboard layout
 │   ├── script.js           # Dynamic SVG attack graph, API integration & forms
 │   └── style.css           # Dark SOC theme & responsive styles
 ├── .gitignore
+├── requirements.txt        # Root Python dependencies for Vercel
+├── vercel.json             # Vercel static output & API rewrite configuration
 └── README.md
 ```
 

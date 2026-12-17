@@ -1,6 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const API_URL = "http://127.0.0.1:5000";
+    const API_URL =
+        window.location.protocol === "file:" ||
+        ((window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") &&
+            window.location.port !== "5000")
+            ? "http://127.0.0.1:5000"
+            : "";
     const SVG_NS = "http://www.w3.org/2000/svg";
 
     const DEFAULT_LAYOUT = {

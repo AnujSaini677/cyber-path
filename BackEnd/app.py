@@ -1,11 +1,17 @@
 import math
 import os
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
+import database
 from database import get_connection, initialize_database
 from algorithms import build_graph, bfs, dfs, dijkstra
 from risk_engine import SEVERITY_SCORES, calculate_risk, get_risk_level
+
+FRONTEND_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "FrontEnd"
+)
 
 app = Flask(__name__)
 CORS(app)
@@ -86,15 +92,44 @@ def seed_demo_data():
         conn.close()
 
 
+def ensure_database_ready():
+    """Ensure the SQLite schema and initial demo data exist (handles ephemeral /tmp on serverless)."""
+    if not os.path.exists(database.DATABASE) or os.path.getsize(database.DATABASE) == 0:
+        initialize_database()
+        seed_demo_data()
+
+
 initialize_database()
 seed_demo_data()
 
 
+@app.before_request
+def _check_database():
+    ensure_database_ready()
+
+
 @app.route("/")
 def home():
+    index_path = os.path.join(FRONTEND_DIR, "index.html")
+    if os.path.exists(index_path):
+        return send_from_directory(FRONTEND_DIR, "index.html")
     return jsonify({
         "message": "CyberPath Backend is Running!"
     })
+
+
+@app.route("/api/health")
+def health():
+    return jsonify({
+        "message": "CyberPath Backend is Running!"
+    })
+
+
+@app.route("/<path:filename>")
+def frontend_assets(filename):
+    if filename in ("style.css", "script.js", "index.html") and os.path.exists(os.path.join(FRONTEND_DIR, filename)):
+        return send_from_directory(FRONTEND_DIR, filename)
+    return jsonify({"error": "Not found"}), 404
 
 
 @app.route("/api/nodes", methods=["GET"])
