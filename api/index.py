@@ -13,7 +13,7 @@ from app import app  # noqa: E402
 
 
 class VercelPathMiddleware:
-    """Restore original /api/... PATH_INFO when Vercel rewrites /api/(.*) to /api/index."""
+    """Restore original PATH_INFO when Vercel rewrites /(.*) to /api/index."""
 
     def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
@@ -24,7 +24,7 @@ class VercelPathMiddleware:
             params = parse_qs(query_string, keep_blank_values=True)
             if "__vercel_path" in params:
                 subpath = params.pop("__vercel_path")[-1].lstrip("/")
-                environ["PATH_INFO"] = f"/api/{subpath}" if subpath else "/api"
+                environ["PATH_INFO"] = f"/{subpath}" if subpath else "/"
                 environ["QUERY_STRING"] = urlencode(params, doseq=True)
         return self.wsgi_app(environ, start_response)
 
